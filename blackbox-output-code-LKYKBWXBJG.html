@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <style>
+        /* --- CSS STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #71b7e6, #9b59b6);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="date"]:focus {
+            border-color: #9b59b6;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #9b59b6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #8e44ad;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            display: none; /* Hidden by default */
+        }
+
+        .age-display {
+            font-size: 18px;
+            color: #333;
+            margin: 5px 0;
+        }
+
+        .age-display span {
+            font-weight: bold;
+            color: #9b59b6;
+            font-size: 22px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Age Calculator</h1>
+        
+        <div class="input-group">
+            <label for="dob">Enter your Date of Birth:</label>
+            <input type="date" id="dob">
+        </div>
+
+        <button onclick="calculateAge()">Calculate Age</button>
+
+        <div id="result">
+            <div class="age-display">You are <span id="years">0</span> years old</div>
+            <div class="age-display">Or <span id="months">0</span> months old</div>
+            <div class="age-display">Or <span id="days">0</span> days old</div>
+        </div>
+        
+        <p id="error-msg" class="error"></p>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+        function calculateAge() {
+            const dobInput = document.getElementById('dob').value;
+            const resultDiv = document.getElementById('result');
+            const errorMsg = document.getElementById('error-msg');
+            
+            // Clear previous results and errors
+            resultDiv.style.display = 'none';
+            errorMsg.innerText = '';
+
+            if (!dobInput) {
+                errorMsg.innerText = "Please enter a valid date of birth.";
+                return;
+            }
+
+            const dob = new Date(dobInput);
+            const today = new Date();
+
+            // Check if date is in the future
+            if (dob > today) {
+                errorMsg.innerText = "Date of birth cannot be in the future!";
+                return;
+            }
+
+            // Calculate age details
+            let ageYears = today.getFullYear() - dob.getFullYear();
+            let ageMonths = today.getMonth() - dob.getMonth();
+            let ageDays = today.getDate() - dob.getDate();
+
+            // Adjust if the current day is before the birth day in the month
+            if (ageDays < 0) {
+                ageMonths--;
+                // Get the number of days in the previous month
+                // We set the date to 0 (last day of previous month)
+                const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+                ageDays += lastMonth.getDate();
+            }
+
+            // Adjust if the current month is before the birth month in the year
+            if (ageMonths < 0) {
+                ageYears--;
+                ageMonths += 12;
+            }
+
+            // Display the result
+            document.getElementById('years').innerText = ageYears;
+            document.getElementById('months').innerText = ageMonths;
+            document.getElementById('days').innerText = ageDays;
+            
+            resultDiv.style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
